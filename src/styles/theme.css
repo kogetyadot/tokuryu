@@ -1,48 +1,55 @@
 :root {
-  /* Core Neo-Noir Palette */
-  --ink-void: #070a0f;
-  --ink-asphalt: #0b0f14;
-  --ink-surface: #121820;
-  --ink-elevated: #18202b;
-  --glass-dark: rgba(12, 16, 22, 0.86);
-  --glass-darker: rgba(8, 11, 16, 0.94);
-  --glass-light: rgba(241, 237, 228, 0.05);
+  /* 5-Role Neo-Tokyo Pulp Syndicate Palette */
+  --ink-anchor: #05070b;
+  --ink-void: #070b14;
+  --ink-asphalt: #0a0f1c;
+  --ink-surface: #141c2d;
+  --ink-elevated: #1c263b;
+  --glass-dark: rgba(13, 18, 29, 0.92);
+  --glass-darker: rgba(8, 12, 20, 0.97);
+  --glass-light: rgba(246, 241, 227, 0.06);
 
-  /* Signal Accents */
-  --amber: #f0a500;
-  --amber-bright: #ffbe3b;
-  --amber-dim: rgba(240, 165, 0, 0.16);
-  --crimson: #e63946;
-  --crimson-bright: #ff4d5a;
-  --crimson-dim: rgba(230, 57, 70, 0.16);
-  --teal: #2ec4b6;
-  --teal-bright: #4ce3d5;
-  --teal-dim: rgba(46, 196, 182, 0.15);
+  /* Signal Accents (Focal Gold / Hazard Crimson / Action Teal) */
+  --amber: #ffbe0b;
+  --amber-bright: #ffd447;
+  --amber-deep: #d48c00;
+  --amber-dim: rgba(255, 190, 11, 0.18);
+  --crimson: #ff2a55;
+  --crimson-bright: #ff5c7c;
+  --crimson-deep: #b81236;
+  --crimson-dim: rgba(255, 42, 85, 0.18);
+  --teal: #00e5c3;
+  --teal-bright: #5cf7df;
+  --teal-deep: #009e86;
+  --teal-dim: rgba(0, 229, 195, 0.16);
 
-  /* Dossier / Print Palette */
-  --cream: #f1ede4;
-  --cream-muted: rgba(241, 237, 228, 0.72);
-  --cream-faint: rgba(241, 237, 228, 0.44);
-  --cream-hairline: rgba(241, 237, 228, 0.14);
-  --cream-hairline-strong: rgba(241, 237, 228, 0.28);
-  --dossier-paper: #f1ede4;
-  --dossier-paper-alt: #e6e0d3;
-  --dossier-ink: #111419;
-  --dossier-ink-muted: #454b54;
+  /* Print / Tabloid Palette */
+  --cream: #f6f1e3;
+  --cream-muted: rgba(246, 241, 227, 0.78);
+  --cream-faint: rgba(246, 241, 227, 0.52);
+  --cream-hairline: rgba(246, 241, 227, 0.16);
+  --cream-hairline-strong: rgba(246, 241, 227, 0.34);
+  --dossier-paper: #f6f1e3;
+  --dossier-paper-alt: #e8e1d0;
+  --dossier-ink: #0a0d14;
+  --dossier-ink-muted: #3d4450;
 
-  /* Typography */
+  /* Authored Game Typography */
+  --font-impact: 'Dela Gothic One', 'Noto Sans JP', sans-serif;
   --font-display: 'Shippori Mincho', 'Hiragino Mincho ProN', 'Yu Mincho', serif;
   --font-body: 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-mono: 'Orbitron', 'JetBrains Mono', ui-monospace, monospace;
 
-  /* Radii & Sharp Cuts */
+  /* Sharp Comic-Noir Cuts */
   --cut-sm: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%);
   --cut-md: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
   --cut-corner-tr: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%);
 
-  /* Motion */
+  /* Tactile Hard Shadows & Snappy Motion */
   --ease-snappy: cubic-bezier(0.22, 1, 0.36, 1);
-  --shadow-noir: 0 16px 40px rgba(0, 0, 0, 0.68), 0 0 0 1px rgba(241, 237, 228, 0.06);
+  --shadow-hard: 4px 4px 0 #05070b;
+  --shadow-hard-lg: 6px 6px 0 #05070b;
+  --shadow-noir: 6px 6px 0 #05070b, 0 16px 36px rgba(0, 0, 0, 0.72);
 }
 
 *,

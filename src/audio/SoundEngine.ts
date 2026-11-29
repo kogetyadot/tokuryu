@@ -385,6 +385,29 @@ export class SoundEngine {
    * Satisfying metallic/digital ledger chime.
    * positive = bright minor-to-major chord; negative = muted low drop.
    */
+  /**
+   * Ascending-pitch tactile chime for consecutive operation successes (streak combo).
+   */
+  public playSuccessCombo(streak: number): void {
+    try {
+      if (!this.canPlaySfx()) return;
+      const ctx = this.ctx!;
+      const bus = this.sfxBus!;
+      const now = ctx.currentTime;
+      const semitoneBoost = Math.min(streak - 1, 7) * 2;
+      const pitchMul = Math.pow(2, semitoneBoost / 12);
+
+      this.triggerBellTone(now, 587.33 * pitchMul, 0.22, 0.19, 2.0, bus, true);
+      this.triggerBellTone(now + 0.065, 739.99 * pitchMul, 0.28, 0.2, 2.0, bus, true);
+      this.triggerBellTone(now + 0.13, 880.0 * pitchMul, 0.36, 0.22, 2.0, bus, true);
+      if (streak >= 2) {
+        this.triggerBellTone(now + 0.19, 1174.66 * pitchMul, 0.42, 0.18, 2.0, bus, true);
+      }
+    } catch {
+      // Safe no-op
+    }
+  }
+
   public playCash(positive = true): void {
     try {
       if (!this.canPlaySfx()) return;

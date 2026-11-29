@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { useRollingNumber } from '../hooks/useRollingNumber';
 import { formatYen } from '../sim/districts';
 import type { GameState } from '../types/game';
 import { useGlossary } from './GlossaryTerm';
@@ -27,6 +28,7 @@ interface TopHudProps {
   autoPaused?: boolean;
   cashPulseKey?: number;
   tracePulseKey?: number;
+  streak?: number;
   onSetSpeed: (speed: 0 | 1 | 2) => void;
   onSkipToEvening: () => void;
   onToggleNetworkArcs: () => void;
@@ -51,6 +53,7 @@ export const TopHud: React.FC<TopHudProps> = ({
   autoPaused = false,
   cashPulseKey = 0,
   tracePulseKey = 0,
+  streak = 0,
   onSetSpeed,
   onSkipToEvening,
   onToggleNetworkArcs,
@@ -63,6 +66,11 @@ export const TopHud: React.FC<TopHudProps> = ({
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement | null>(null);
 
+  // Rolling counters for tactile score/meter motion
+  const displayCash = Math.round(useRollingNumber(state.cash, 460) / 10_000) * 10_000;
+  const displayTrace = Math.round(useRollingNumber(state.policeTrace, 360));
+  const displayControl = Math.round(useRollingNumber(state.control, 360));
+
   useEffect(() => {
     if (!menuOpen) return;
     const onPointerDown = (e: PointerEvent) => {
@@ -74,7 +82,7 @@ export const TopHud: React.FC<TopHudProps> = ({
     return () => window.removeEventListener('pointerdown', onPointerDown);
   }, [menuOpen]);
 
-  const cashPct = Math.min(100, Math.max(0, (state.cash / state.targetCash) * 100));
+  const cashPct = Math.min(100, Math.max(0, (displayCash / state.targetCash) * 100));
   const traceDanger = state.policeTrace >= 65;
   const controlLow = state.control <= 30;
   const harmHigh = state.cityHarm >= 65;
@@ -135,6 +143,12 @@ export const TopHud: React.FC<TopHudProps> = ({
             <SkipNightIcon size={13} />
             <span className="skip-label">夜へ進む</span>
           </button>
+
+          {streak >= 2 && (
+            <span className="hud-streak-chip mono-num" title="連続案件成功チェーン">
+              CHAIN ×{streak}
+            </span>
+          )}
 
           {autoPaused && (
             <span className="hud-autopause-chip mono-num" title="パネル展開中のため自動一時停止しています">
@@ -323,9 +337,9 @@ export const TopHud: React.FC<TopHudProps> = ({
             </span>
             <span
               className="hud-meter-val"
-              style={{ color: state.cash < 0 ? 'var(--crimson-bright)' : 'var(--amber-bright)' }}
+              style={{ color: displayCash < 0 ? 'var(--crimson-bright)' : 'var(--amber-bright)' }}
             >
-              {formatYen(state.cash)}
+              {formatYen(displayCash)}
               <span className="hud-meter-goal hide-mobile"> / 2,500万</span>
             </span>
           </div>
@@ -358,14 +372,14 @@ export const TopHud: React.FC<TopHudProps> = ({
               className="hud-meter-val"
               style={{ color: traceDanger ? 'var(--crimson-bright)' : 'var(--cream)' }}
             >
-              {Math.round(state.policeTrace)}%
+              {displayTrace}%
             </span>
           </div>
           <div className="hud-meter-bar">
             <div
               className="hud-meter-fill"
               style={{
-                width: `${Math.min(100, Math.max(0, state.policeTrace))}%`,
+                width: `${Math.min(100, Math.max(0, displayTrace))}%`,
                 background: traceDanger ? 'var(--crimson)' : '#e07a5f',
               }}
             />
@@ -389,14 +403,14 @@ export const TopHud: React.FC<TopHudProps> = ({
               className="hud-meter-val"
               style={{ color: controlLow ? 'var(--crimson-bright)' : 'var(--teal-bright)' }}
             >
-              {Math.round(state.control)}%
+              {displayControl}%
             </span>
           </div>
           <div className="hud-meter-bar">
             <div
               className="hud-meter-fill"
               style={{
-                width: `${Math.min(100, Math.max(0, state.control))}%`,
+                width: `${Math.min(100, Math.max(0, displayControl))}%`,
                 background: controlLow ? 'var(--crimson)' : 'var(--teal)',
               }}
             />

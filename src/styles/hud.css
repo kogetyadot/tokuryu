@@ -2614,22 +2614,23 @@
     max-width: 100%;
   }
 
-  /* Full-height single-sheet drawer on mobile (sits flush below TopHUD, zero overlap) */
+  /* Tactile bottom-sheet drawer on mobile (guaranteed clearance below TopHUD, zero dead void) */
   .side-drawer,
   .drawer-wide {
     position: fixed;
-    top: 90px;
+    top: auto;
     left: 0;
     right: 0;
-    bottom: 56px;
+    bottom: 58px;
     width: 100%;
-    max-height: none;
+    max-height: calc(100dvh - 182px);
     height: auto;
     z-index: 32;
     background: rgba(11, 14, 20, 0.98);
     border-left: none;
     border-right: none;
-    border-top: 1px solid rgba(240, 165, 0, 0.4);
+    border-top: 2px solid var(--amber);
+    box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.72);
     animation: slideUpSheet 0.2s var(--ease-snappy);
   }
 
@@ -4348,6 +4349,959 @@
     max-width: 100%;
   }
 }
+
+/* ==========================================================================
+   GAME LOOK & FEEL OVERHAUL — Neo-Tokyo Pulp Syndicate Tactile Game Layer
+   ========================================================================== */
+
+/* 1. Title Screen: Graphic SVG Centerpiece + 3-Second Hook Pills + Tactile 3D CTA */
+.title-svg-logo {
+  display: block;
+  width: min(500px, 88vw);
+  height: auto;
+  filter: drop-shadow(0 12px 26px rgba(0, 0, 0, 0.72));
+  margin-bottom: 6px;
+}
+
+.title-hook-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 6px;
+  margin-bottom: 18px;
+}
+
+.title-hook-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 11px;
+  font-size: 11.5px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  border: 2px solid var(--ink-anchor);
+  box-shadow: 3px 3px 0 var(--ink-anchor);
+  transform: skewX(-6deg);
+}
+
+.title-hook-pill.pill-gold {
+  background: rgba(16, 20, 30, 0.92);
+  color: var(--amber-bright);
+  border-color: var(--amber);
+}
+
+.title-hook-pill.pill-teal {
+  background: #102a2e;
+  color: var(--teal-bright);
+  border-color: var(--teal);
+}
+
+.title-hook-pill.pill-crimson {
+  background: #2c1018;
+  color: #ff8aa0;
+  border-color: var(--crimson);
+}
+
+/* Tactile Beveled Hero CTA (4 states: default, hover, active press, disabled) */
+.title-hero-cta {
+  appearance: none;
+  position: relative;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  width: min(350px, 100%);
+  padding: 13px 18px 13px 22px;
+  background: linear-gradient(180deg, #ffd447 0%, #ffbe0b 55%, #e39a00 100%);
+  border: 2.5px solid var(--ink-anchor);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.55),
+    0 6px 0 var(--ink-anchor),
+    0 12px 28px rgba(0, 0, 0, 0.65);
+  color: var(--ink-anchor);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transform: skewX(-5deg);
+  transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.12s ease;
+}
+
+.title-hero-cta-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+}
+
+.title-hero-cta-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  background: rgba(5, 7, 11, 0.14);
+  border: 2px solid var(--ink-anchor);
+  color: var(--ink-anchor);
+  transition: transform 0.12s ease;
+}
+
+.title-hero-cta:hover .title-hero-cta-arrow {
+  transform: translateX(3px);
+}
+
+.title-hero-cta:hover {
+  filter: brightness(1.07);
+  transform: skewX(-5deg) translateY(-2px);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.68),
+    0 8px 0 var(--ink-anchor),
+    0 16px 32px rgba(255, 190, 11, 0.28);
+}
+
+.title-hero-cta:active {
+  transform: skewX(-5deg) translateY(4px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 2px 0 var(--ink-anchor),
+    0 4px 10px rgba(0, 0, 0, 0.55);
+}
+
+.title-hero-cta:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.title-hero-cta-main {
+  font-family: var(--font-sans);
+  font-weight: 900;
+  font-size: 20px;
+  letter-spacing: 0.06em;
+  line-height: 1.18;
+  color: var(--ink-anchor);
+}
+
+.title-hero-cta-sub {
+  font-size: 9.5px;
+  font-weight: 900;
+  letter-spacing: 0.13em;
+  color: rgba(5, 7, 11, 0.8);
+}
+
+.title-secondary-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+  width: min(350px, 100%);
+}
+
+.title-sub-btn {
+  appearance: none;
+  flex: 1 1 92px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 48px;
+  padding: 6px 10px;
+  background: rgba(16, 22, 36, 0.92);
+  border: 2px solid var(--ink-anchor);
+  box-shadow:
+    inset 0 1px 0 rgba(246, 241, 227, 0.18),
+    0 4px 0 var(--ink-anchor);
+  color: var(--cream);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transform: skewX(-4deg);
+  transition: transform 0.1s ease, box-shadow 0.1s ease, border-color 0.12s ease;
+}
+
+.title-sub-btn .mono-num {
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  color: var(--cream-faint);
+}
+
+.title-sub-btn.accent-teal {
+  border-color: var(--teal);
+  color: var(--teal-bright);
+}
+
+.title-sub-btn.accent-teal .mono-num {
+  color: var(--teal-bright);
+}
+
+.title-sub-btn:hover {
+  border-color: var(--amber);
+  transform: skewX(-4deg) translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.25),
+    0 5px 0 var(--ink-anchor);
+}
+
+.title-sub-btn:active {
+  transform: skewX(-4deg) translateY(3px);
+  box-shadow: 0 1px 0 var(--ink-anchor);
+}
+
+/* 2. Global Tactile Game Controls (Ban flat SaaS buttons) */
+.btn-noir {
+  border: 2px solid var(--ink-anchor);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 3px 0 var(--ink-anchor);
+  transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.12s ease;
+}
+
+.btn-noir:hover:not(:disabled) {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 4px 0 var(--ink-anchor);
+}
+
+.btn-noir:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--ink-anchor);
+}
+
+.btn-noir.btn-amber {
+  background: linear-gradient(180deg, #ffd447 0%, #ffbe0b 100%);
+  color: var(--ink-anchor);
+  font-weight: 900;
+  border-color: var(--ink-anchor);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.55),
+    0 4px 0 var(--ink-anchor);
+}
+
+.btn-noir.btn-teal {
+  background: linear-gradient(180deg, #213f43 0%, #142c30 100%);
+  border-color: var(--teal);
+  box-shadow:
+    inset 0 1px 0 rgba(92, 247, 223, 0.3),
+    0 3px 0 var(--ink-anchor);
+}
+
+.btn-noir.btn-crimson,
+.btn-noir.btn-crimson-solid {
+  border-color: var(--ink-anchor);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 160, 175, 0.3),
+    0 3px 0 var(--ink-anchor);
+}
+
+/* 3. Arcade-Craft HUD, Streak Badge, and Tactile Dock */
+.top-hud {
+  border: 2px solid var(--ink-anchor);
+  border-bottom: 3px solid var(--ink-anchor);
+  box-shadow: 0 4px 0 rgba(5, 7, 11, 0.85), 0 10px 24px rgba(0, 0, 0, 0.55);
+}
+
+.hud-meter {
+  border: 2px solid var(--ink-anchor);
+  background: linear-gradient(180deg, rgba(24, 33, 52, 0.94), rgba(14, 19, 31, 0.96));
+  box-shadow: inset 0 1px 0 rgba(246, 241, 227, 0.14), 0 2px 0 var(--ink-anchor);
+}
+
+.hud-meter-bar {
+  background: rgba(5, 7, 11, 0.85);
+  border: 1px solid rgba(246, 241, 227, 0.12);
+}
+
+.hud-streak-chip {
+  padding: 2px 8px;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  color: var(--ink-anchor);
+  background: linear-gradient(180deg, #ffe47a, #ffbe0b);
+  border: 2px solid var(--ink-anchor);
+  box-shadow: 2px 2px 0 var(--ink-anchor);
+  transform: skewX(-8deg);
+  white-space: nowrap;
+  animation: outcomeBurstIn 0.2s var(--ease-snappy);
+}
+
+.dock-btn {
+  border: 2px solid var(--ink-anchor);
+  box-shadow:
+    inset 0 1px 0 rgba(246, 241, 227, 0.16),
+    0 3px 0 var(--ink-anchor);
+  transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.12s ease;
+}
+
+.dock-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--ink-anchor);
+}
+
+.dock-btn.active {
+  background: linear-gradient(180deg, rgba(255, 190, 11, 0.28), rgba(255, 190, 11, 0.12));
+  border-color: var(--amber);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 212, 71, 0.45),
+    0 3px 0 var(--ink-anchor);
+}
+
+.context-primary-cta {
+  border: 2.5px solid var(--ink-anchor);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.42),
+    0 5px 0 var(--ink-anchor),
+    0 10px 26px rgba(0, 0, 0, 0.6);
+}
+
+.context-primary-cta:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.55),
+    0 7px 0 var(--ink-anchor),
+    0 14px 28px rgba(0, 0, 0, 0.65);
+}
+
+.context-primary-cta:active {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 var(--ink-anchor);
+}
+
+.context-cta-text strong {
+  font-family: var(--font-sans);
+  font-weight: 900;
+  font-size: 14.5px;
+  letter-spacing: 0.03em;
+  line-height: 1.25;
+}
+
+/* 4. Figure-Ground Pop + Vertical Tether Anchor on 3D Floating Map Pins */
+.map-op-pin {
+  padding-bottom: 14px;
+}
+
+.map-op-pin::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 3px;
+  width: 2px;
+  height: 12px;
+  transform: translateX(-50%);
+  background: linear-gradient(180deg, var(--amber-bright), rgba(255, 190, 11, 0.55));
+  box-shadow: 0 0 0 1px rgba(5, 7, 11, 0.85), 0 0 6px rgba(255, 190, 11, 0.55);
+  pointer-events: none;
+}
+
+.map-op-pin::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 6px;
+  height: 6px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: var(--amber-bright);
+  box-shadow: 0 0 8px rgba(255, 190, 11, 0.9), 0 0 0 1.5px var(--ink-anchor);
+  pointer-events: none;
+}
+
+.map-op-pin.is-active::before {
+  background: linear-gradient(180deg, var(--teal-bright), rgba(0, 229, 195, 0.55));
+  box-shadow: 0 0 0 1px rgba(5, 7, 11, 0.85), 0 0 6px rgba(0, 229, 195, 0.55);
+}
+
+.map-op-pin.is-active::after {
+  background: var(--teal-bright);
+  box-shadow: 0 0 8px rgba(0, 229, 195, 0.9), 0 0 0 1.5px var(--ink-anchor);
+}
+
+.map-pin-tag-body {
+  border: 2px solid var(--ink-anchor) !important;
+  box-shadow: 3px 3px 0 var(--ink-anchor), 0 6px 16px rgba(0, 0, 0, 0.65) !important;
+}
+
+.char-pick-row,
+.crew-card {
+  border: 2px solid var(--ink-anchor);
+  box-shadow: 3px 3px 0 var(--ink-anchor);
+}
+
+.char-pick-row.selected {
+  border-color: var(--amber);
+  box-shadow: 3px 3px 0 var(--ink-anchor), 0 0 0 1px var(--amber);
+}
+
+.char-pick-row.selected-teal {
+  border-color: var(--teal);
+  box-shadow: 3px 3px 0 var(--ink-anchor), 0 0 0 1px var(--teal);
+}
+
+/* 5. Floating 3D-Projected Impact Callouts & Screen Flash */
+.game-screen-flash {
+  position: fixed;
+  inset: 0;
+  z-index: 46;
+  pointer-events: none;
+  animation: screenImpactFlash 0.24s ease-out forwards;
+}
+
+.game-screen-flash.flash-gold {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(255, 212, 71, 0.22) 0%,
+    rgba(255, 190, 11, 0.08) 55%,
+    transparent 100%
+  );
+}
+
+.game-screen-flash.flash-crimson {
+  background: radial-gradient(
+    ellipse at center,
+    transparent 35%,
+    rgba(255, 42, 85, 0.38) 100%
+  );
+}
+
+@keyframes screenImpactFlash {
+  0% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.floating-callouts-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 8;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+@keyframes floatCalloutRise {
+  0% {
+    opacity: 0.96;
+    transform: translate(-50%, -20%) scale(0.75) rotate(-4deg);
+  }
+  18% {
+    opacity: 1;
+    transform: translate(-50%, -65%) scale(1.12) rotate(-2deg);
+  }
+  70% {
+    opacity: 1;
+    transform: translate(-50%, -110%) scale(1) rotate(-1deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -155%) scale(0.96) rotate(0deg);
+  }
+}
+
+.world-callout {
+  position: fixed;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  white-space: nowrap;
+  animation: floatCalloutRise 1.32s var(--ease-snappy) forwards;
+}
+
+.world-callout-main {
+  font-family: var(--font-impact);
+  font-size: 28px;
+  letter-spacing: 0.04em;
+  color: #ffe47a;
+  -webkit-text-stroke: 2px var(--ink-anchor);
+  text-shadow:
+    3px 3px 0 var(--ink-anchor),
+    0 6px 18px rgba(0, 0, 0, 0.85);
+}
+
+.world-callout.kind-combo .world-callout-main {
+  font-size: 32px;
+  color: #5cf7df;
+}
+
+.world-callout.kind-bust .world-callout-main {
+  font-size: 30px;
+  color: #ff5c7c;
+}
+
+.world-callout.kind-alert .world-callout-main {
+  font-size: 24px;
+  color: #f4a261;
+}
+
+.world-callout-sub {
+  padding: 2px 9px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  background: var(--ink-anchor);
+  color: var(--amber-bright);
+  border: 1.5px solid var(--amber);
+  box-shadow: 2px 2px 0 var(--ink-anchor);
+}
+
+.world-callout.kind-combo .world-callout-sub {
+  background: var(--amber);
+  color: var(--ink-anchor);
+  border-color: var(--ink-anchor);
+}
+
+.world-callout.kind-bust .world-callout-sub {
+  background: var(--crimson);
+  color: #ffffff;
+  border-color: var(--ink-anchor);
+}
+
+/* 6. Tabloid QuickSignalModal (Instant Drama Decision Card) */
+.quick-signal-backdrop {
+  z-index: 62;
+  padding: 14px;
+}
+
+.quick-signal-card {
+  width: min(460px, 100%);
+  max-height: 88dvh;
+  overflow-y: auto;
+  background: #121928;
+  border: 3px solid var(--ink-anchor);
+  box-shadow:
+    0 0 0 2px var(--amber),
+    8px 8px 0 var(--ink-anchor),
+    0 20px 50px rgba(0, 0, 0, 0.82);
+  display: flex;
+  flex-direction: column;
+  animation: outcomeBurstIn 0.18s var(--ease-snappy);
+}
+
+.quick-signal-card.tone-crimson {
+  box-shadow:
+    0 0 0 2px var(--crimson),
+    8px 8px 0 var(--ink-anchor),
+    0 20px 50px rgba(0, 0, 0, 0.82);
+}
+
+.qs-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 12px;
+  background: var(--amber);
+  color: var(--ink-anchor);
+  border-bottom: 2.5px solid var(--ink-anchor);
+}
+
+.quick-signal-card.tone-crimson .qs-header {
+  background: var(--crimson);
+  color: #ffffff;
+}
+
+.qs-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+}
+
+.qs-header-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.qs-inbox-link {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  background: rgba(5, 7, 11, 0.22);
+  border: 1.5px solid rgba(5, 7, 11, 0.55);
+  color: inherit;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.qs-hero {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px 10px;
+}
+
+.qs-portrait {
+  width: 62px;
+  height: 62px;
+  object-fit: cover;
+  border: 2.5px solid var(--ink-anchor);
+  box-shadow: 3px 3px 0 var(--ink-anchor);
+  flex-shrink: 0;
+}
+
+.qs-hero-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.qs-sender-row {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.qs-sender-row strong {
+  font-size: 15px;
+  color: var(--cream);
+}
+
+.qs-role {
+  font-size: 11px;
+  color: var(--teal-bright);
+  font-weight: 700;
+}
+
+.qs-subject {
+  margin: 4px 0 0;
+  font-size: 14px;
+  line-height: 1.35;
+  color: var(--amber-bright);
+}
+
+.qs-body {
+  margin: 0 14px 10px;
+  padding: 11px 13px;
+  background: var(--dossier-paper);
+  color: var(--dossier-ink);
+  border: 2px solid var(--ink-anchor);
+  box-shadow: 3px 3px 0 var(--ink-anchor);
+  font-size: 12.5px;
+  line-height: 1.62;
+  white-space: pre-line;
+  font-weight: 500;
+}
+
+.qs-news-box {
+  margin: 0 14px 10px;
+  padding: 9px 11px;
+  background: rgba(255, 190, 11, 0.12);
+  border: 2px solid var(--amber);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 11.5px;
+}
+
+.qs-news-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10.5px;
+  font-weight: 800;
+  color: var(--amber-bright);
+}
+
+.qs-news-box span:last-child {
+  color: var(--cream-muted);
+  font-size: 11px;
+}
+
+.qs-audit-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 5px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.quick-signal-card .audit-result-box {
+  margin: 0 14px 10px;
+}
+
+.qs-actions {
+  padding: 2px 14px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.qs-big-btn {
+  width: 100%;
+  min-height: 46px;
+  font-size: 13.5px;
+  font-weight: 900;
+}
+
+/* 7. Desktop CTA <-> 3-Tab Dock Pixel Alignment + Dossier Operation Cards */
+@media (min-width: 769px) {
+  .tactical-dock {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 456px;
+    gap: 7px;
+  }
+
+  .tactical-dock .dock-btn {
+    justify-content: center;
+    padding: 8px 8px;
+    white-space: nowrap;
+  }
+
+  .live-action-stack {
+    width: 456px;
+    min-width: 456px;
+    align-items: stretch;
+  }
+
+  .context-primary-cta,
+  .live-call-banner,
+  .outcome-burst-toast {
+    max-width: 456px;
+    width: 100%;
+  }
+
+  .hud-pre-bottom-row {
+    margin-bottom: 4px;
+  }
+}
+
+.evening-modal-header {
+  gap: 8px;
+}
+
+.evening-modal-header .drawer-title {
+  font-size: 14.5px;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.evening-modal-header .drawer-subtitle {
+  font-size: 9.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Underworld Dossier Operation Catalog Cards (De-SaaS + Threat-Tier Stripes) */
+.op-catalog-card {
+  position: relative;
+  padding: 10px 11px 10px 14px !important;
+  gap: 8px;
+  align-items: center;
+  background: linear-gradient(180deg, rgba(22, 30, 46, 0.94), rgba(12, 17, 28, 0.98)) !important;
+  border-left: 4px solid var(--teal) !important;
+}
+
+.op-catalog-card.tier-mid {
+  border-left-color: var(--amber) !important;
+}
+
+.op-catalog-card.tier-high {
+  border-left-color: var(--crimson) !important;
+  background: linear-gradient(180deg, rgba(38, 20, 30, 0.94), rgba(16, 13, 22, 0.98)) !important;
+}
+
+.op-catalog-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.op-district-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--cream);
+  background: rgba(5, 7, 11, 0.72);
+  border: 1px solid rgba(246, 241, 227, 0.24);
+}
+
+.op-catalog-yield-chip {
+  font-family: 'JetBrains Mono', monospace;
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--amber-bright);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.op-catalog-title {
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.32;
+  color: var(--cream);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  margin-bottom: 5px;
+}
+
+.op-catalog-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  font-family: 'JetBrains Mono', var(--font-sans), monospace;
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--cream-muted);
+}
+
+.op-heat-high {
+  color: #ff6b86;
+  font-weight: 800;
+}
+
+.op-heat-mid {
+  color: #ffd166;
+  font-weight: 800;
+}
+
+.op-heat-low {
+  color: #5cf7df;
+  font-weight: 800;
+}
+
+/* De-noise NewsTicker border so amber CTA owns focal priority */
+.news-ticker-bar {
+  border: 1.5px solid rgba(246, 241, 227, 0.16) !important;
+  box-shadow: 0 3px 0 rgba(5, 7, 11, 0.75);
+}
+
+.news-ticker-bar:hover {
+  border-color: rgba(255, 190, 11, 0.55) !important;
+}
+
+@media (max-width: 768px) {
+  /* Title screen 390px polish: 1-line eyebrow, 1-row hook pills, 1-line footer */
+  .title-eyebrow {
+    font-size: 9px;
+    letter-spacing: 0.08em;
+    max-width: none;
+    overflow: visible;
+    text-overflow: clip;
+  }
+
+  .title-svg-logo {
+    width: min(350px, 92vw);
+  }
+
+  .title-hook-pills {
+    flex-wrap: nowrap;
+    gap: 5px;
+    margin-bottom: 14px;
+  }
+
+  .title-hook-pill {
+    flex: 1 1 0;
+    justify-content: center;
+    padding: 5px 5px;
+    font-size: 10px;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+  }
+
+  .title-hero-cta {
+    width: 100%;
+    padding: 12px 16px;
+  }
+
+  .title-hero-cta-main {
+    font-size: 19px;
+  }
+
+  .title-secondary-row {
+    width: 100%;
+  }
+
+  .title-edition-footer {
+    font-size: 8.5px;
+    letter-spacing: 0.09em;
+    white-space: nowrap;
+  }
+
+  /* Mobile TopHUD 4-digit safety: stack label over Orbitron number */
+  .hud-meter {
+    padding: 4px 6px 5px;
+  }
+
+  .hud-meter-top {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1px;
+    margin-bottom: 3px;
+  }
+
+  .hud-meter-label {
+    font-size: 9px;
+    line-height: 1.1;
+  }
+
+  .hud-meter-val {
+    font-size: 13px;
+    line-height: 1.15;
+    width: 100%;
+  }
+
+  /* Compact mobile TutorialGuide so 3D city playfield breathes */
+  .tutorial-guide {
+    padding: 7px 10px !important;
+  }
+
+  .tutorial-guide-head {
+    margin-bottom: 3px !important;
+  }
+
+  .tutorial-title {
+    font-size: 12px !important;
+    margin-bottom: 2px !important;
+  }
+
+  .tutorial-body {
+    font-size: 11px !important;
+    line-height: 1.38 !important;
+    margin-bottom: 5px !important;
+  }
+
+  .tutorial-cta-row {
+    gap: 6px !important;
+  }
+
+  .tutorial-portrait-wrap {
+    width: 40px !important;
+    height: 40px !important;
+  }
+
+  .world-callout-main {
+    font-size: 24px;
+  }
+}
+
 
 
 

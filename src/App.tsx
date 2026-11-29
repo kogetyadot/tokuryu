@@ -9,6 +9,10 @@ import {
   CloseIcon,
   CrewIcon,
 } from './components/Icons';
+import {
+  FloatingCallouts,
+  type FloatingCalloutItem,
+} from './components/FloatingCallouts';
 import { HowToPlayModal } from './components/HowToPlayModal';
 import {
   LiveActionOverlay,
@@ -17,6 +21,7 @@ import {
 import { NewsTicker } from './components/NewsTicker';
 import { OperationDrawer } from './components/OperationDrawer';
 import { PhoneInbox } from './components/PhoneInbox';
+import { QuickSignalModal } from './components/QuickSignalModal';
 import { ResultDossier } from './components/ResultDossier';
 import { TitleScreen } from './components/TitleScreen';
 import { TopHud } from './components/TopHud';
@@ -93,19 +98,28 @@ export default function App() {
   const [selectedDistrict, setSelectedDistrict] = useState<DistrictId | null>(null);
   const [selectedOpId, setSelectedOpId] = useState<string | null>(null);
   const [focusedMessageId, setFocusedMessageId] = useState<string | null>(null);
+  const [quickSignalMsgId, setQuickSignalMsgId] = useState<string | null>(null);
   const [showNetworkArcs, setShowNetworkArcs] = useState<boolean>(true);
   const [muted, setMuted] = useState<boolean>(false);
   const [autoPaused, setAutoPaused] = useState<boolean>(false);
   const [outcomeToast, setOutcomeToast] = useState<OutcomeToastData | null>(null);
   const [cashPulseKey, setCashPulseKey] = useState<number>(0);
   const [tracePulseKey, setTracePulseKey] = useState<number>(0);
+  const [streak, setStreak] = useState<number>(0);
+  const [callouts, setCallouts] = useState<FloatingCalloutItem[]>([]);
+  const [screenFlash, setScreenFlash] = useState<{
+    id: number;
+    kind: 'gold' | 'crimson';
+  } | null>(null);
 
   const canvasContainerRef = useRef<HTMLDivElement | null>(null);
   const sceneRef = useRef<CityScene | null>(null);
   const pinElementsRef = useRef<Record<string, HTMLButtonElement | null>>({});
   const savedSpeedBeforeOverlayRef = useRef<0 | 1 | 2 | null>(null);
   const toastTimerRef = useRef<number | null>(null);
+  const flashTimerRef = useRef<number | null>(null);
   const toastSeqRef = useRef<number>(1);
+  const streakRef = useRef<number>(0);
   const prevSnapshotRef = useRef<{
     phase: GameState['phase'];
     msgIds: Set<string>;
@@ -125,6 +139,48 @@ export default function App() {
         setOutcomeToast((curr) => (curr?.id === id ? null : curr));
         toastTimerRef.current = null;
       }, 3200);
+    },
+    []
+  );
+
+  const triggerScreenFlash = useCallback((kind: 'gold' | 'crimson') => {
+    if (flashTimerRef.current !== null) {
+      window.clearTimeout(flashTimerRef.current);
+    }
+    const id = toastSeqRef.current++;
+    setScreenFlash({ id, kind });
+    flashTimerRef.current = window.setTimeout(() => {
+      setScreenFlash((curr) => (curr?.id === id ? null : curr));
+      flashTimerRef.current = null;
+    }, 240);
+  }, []);
+
+  const spawnWorldCallout = useCallback(
+    (
+      worldX: number,
+      worldY: number,
+      worldZ: number,
+      text: string,
+      kind: FloatingCalloutItem['kind'],
+      subText?: string
+    ) => {
+      const vw = typeof window !== 'undefined' ? window.innerWidth : 1280;
+      const vh = typeof window !== 'undefined' ? window.innerHeight : 720;
+      const proj = sceneRef.current?.projectWorldPoint(worldX, worldY, worldZ);
+      const x =
+        proj && proj.visible
+          ? Math.max(84, Math.min(vw - 84, proj.x))
+          : vw * 0.5;
+      const y =
+        proj && proj.visible
+          ? Math.max(120, Math.min(vh - 180, proj.y))
+          : vh * 0.42;
+
+      const id = toastSeqRef.current++;
+      setCallouts((prev) => [...prev.slice(-3), { id, x, y, text, subText, kind }]);
+      window.setTimeout(() => {
+        setCallouts((prev) => prev.filter((item) => item.id !== id));
+      }, 1350);
     },
     []
   );
@@ -184,8 +240,9 @@ export default function App() {
     };
   }, []);
 
-  // Auto-pause time while player reads/operates a drawer or guide, then resume prior speed on close
-  const overlayOpen = activeDrawer !== null || howToPlayOpen;
+  // Auto-pause time while player reads/operates a drawer, guide, or quick-signal card, then resume prior speed on close
+  const overlayOpen =
+    activeDrawer !== null || howToPlayOpen || quickSignalMsgId !== null;
   useEffect(() => {
     if (gameState.phase !== 'playing') {
       savedSpeedBeforeOverlayRef.current = null;
@@ -212,7 +269,7 @@ export default function App() {
     }
   }, [overlayOpen, gameState.phase]);
 
-  // Sync audio tension & detect state transitions for automatic SFX, 3D juice & live outcome toasts
+  // Sync audio tension & detect state transitions for automatic SFX, 3D juice, callouts & screen flash
   useEffect(() => {
     soundEngine.setTension(gameState.policeTrace, gameState.phase);
 
@@ -226,16 +283,43 @@ export default function App() {
         const op = justResolved[0];
         const outcome = op.actualOutcome;
         if (op.status === 'completed') {
+          const nextStreak = streakRef.current + 1;
+          streakRef.current = nextStreak;
+          setStreak(nextStreak);
+
           const shownGain = outcome ? outcome.reportedProfit : Math.max(0, gameState.cash - prev.cash);
           sceneRef.current?.triggerOutcomeJuice(op.districtId, 'success');
+          soundEngine.playSuccessCombo(nextStreak);
+          triggerScreenFlash('gold');
+          spawnWorldCallout(
+            op.worldPos[0],
+            3.4,
+            op.worldPos[1],
+            `+${formatYen(shownGain)}`,
+            nextStreak >= 2 ? 'combo' : 'cash',
+            nextStreak >= 2 ? `CHAIN ×${nextStreak}!` : 'シノギ成功'
+          );
           showOutcomeToast(
             'success',
             `${op.title.slice(0, 14)}${op.title.length > 14 ? '…' : ''} 完了`,
-            `報告収益 +${formatYen(shownGain)}`
+            nextStreak >= 2
+              ? `報告収益 +${formatYen(shownGain)} · CHAIN ×${nextStreak}`
+              : `報告収益 +${formatYen(shownGain)}`
           );
           setCashPulseKey((k) => k + 1);
         } else if (op.status === 'busted') {
+          streakRef.current = 0;
+          setStreak(0);
           sceneRef.current?.triggerOutcomeJuice(op.districtId, 'busted');
+          triggerScreenFlash('crimson');
+          spawnWorldCallout(
+            op.worldPos[0],
+            3.4,
+            op.worldPos[1],
+            '摘発!!',
+            'bust',
+            'T3捜査網急上昇'
+          );
           showOutcomeToast(
             'busted',
             '現場が摘発された！',
@@ -243,7 +327,16 @@ export default function App() {
           );
           setTracePulseKey((k) => k + 1);
         } else {
+          streakRef.current = 0;
+          setStreak(0);
           sceneRef.current?.triggerOutcomeJuice(op.districtId, 'alert');
+          spawnWorldCallout(
+            op.worldPos[0],
+            3.2,
+            op.worldPos[1],
+            '撤収・失敗',
+            'alert'
+          );
           showOutcomeToast(
             'alert',
             '作戦失敗・撤収',
@@ -274,12 +367,14 @@ export default function App() {
         }
       }
 
-      // Large cash jump from completed op or reclaim
-      if (gameState.cash > prev.cash + 150_000 && gameState.phase === 'playing') {
+      // Large cash jump from non-op actions (e.g., skimming reclaim)
+      if (
+        justResolved.length === 0 &&
+        gameState.cash > prev.cash + 150_000 &&
+        gameState.phase === 'playing'
+      ) {
         soundEngine.playCash(true);
-        if (justResolved.length === 0) {
-          setCashPulseKey((k) => k + 1);
-        }
+        setCashPulseKey((k) => k + 1);
       }
 
       // Sudden police trace spike
@@ -288,6 +383,7 @@ export default function App() {
         setTracePulseKey((k) => k + 1);
         if (justResolved.length === 0) {
           sceneRef.current?.triggerOutcomeJuice(null, 'alert');
+          triggerScreenFlash('crimson');
         }
       }
     }
@@ -301,7 +397,7 @@ export default function App() {
       cash: gameState.cash,
       policeTrace: gameState.policeTrace,
     };
-  }, [gameState, showOutcomeToast]);
+  }, [gameState, showOutcomeToast, spawnWorldCallout, triggerScreenFlash]);
 
   // Auto-save progress to localStorage (throttled: immediate on key structural changes, else >=2000ms)
   const lastSavedAtRef = useRef<number>(0);
@@ -493,7 +589,11 @@ export default function App() {
     setSelectedDistrict(null);
     setSelectedOpId(null);
     setFocusedMessageId(null);
+    setQuickSignalMsgId(null);
     setOutcomeToast(null);
+    streakRef.current = 0;
+    setStreak(0);
+    setCallouts([]);
     sceneRef.current?.resetCamera();
   }, []);
 
@@ -521,7 +621,11 @@ export default function App() {
     setActiveDrawer(null);
     setSelectedDistrict(null);
     setSelectedOpId(null);
+    setQuickSignalMsgId(null);
     setOutcomeToast(null);
+    streakRef.current = 0;
+    setStreak(0);
+    setCallouts([]);
   }, []);
 
   const handleDispatch = useCallback(
@@ -877,6 +981,11 @@ export default function App() {
         </div>
       )}
 
+      {/* Floating 3D-Projected Impact Callouts & Screen Flashes */}
+      {gameState.phase !== 'title' && (
+        <FloatingCallouts callouts={callouts} screenFlash={screenFlash} />
+      )}
+
       {/* Main Playable HUD */}
       {gameState.phase !== 'title' && (
         <div className={`hud-root${activeDrawer !== null ? ' drawer-open' : ''}`}>
@@ -888,6 +997,7 @@ export default function App() {
             autoPaused={autoPaused}
             cashPulseKey={cashPulseKey}
             tracePulseKey={tracePulseKey}
+            streak={streak}
             onSetSpeed={(spd) => {
               soundEngine.playClick();
               savedSpeedBeforeOverlayRef.current = null;
@@ -1133,8 +1243,7 @@ export default function App() {
                   }}
                   onOpenMessage={(msgId) => {
                     soundEngine.playClick();
-                    setFocusedMessageId(msgId);
-                    setActiveDrawer('phone');
+                    setQuickSignalMsgId(msgId);
                     setGameState((curr) => markMessageRead(curr, msgId));
                   }}
                 />
@@ -1148,8 +1257,7 @@ export default function App() {
                 districts={gameState.districts}
                 onSelectMessage={(msgId) => {
                   soundEngine.playClick();
-                  setFocusedMessageId(msgId);
-                  setActiveDrawer('phone');
+                  setQuickSignalMsgId(msgId);
                   setGameState((curr) => markMessageRead(curr, msgId));
                 }}
                 onFocusDistrict={(dId) => {
@@ -1222,6 +1330,38 @@ export default function App() {
           </div>
         </div>
       )}
+
+      {/* Instant Tabloid Decision Card for Live Incoming Calls & Discrepancy Reports */}
+      {quickSignalMsgId &&
+        gameState.phase !== 'title' &&
+        (() => {
+          const msg = gameState.messages.find((m) => m.id === quickSignalMsgId);
+          if (!msg) return null;
+          const linkedNews = msg.linkedNewsId
+            ? gameState.news.find((n) => n.id === msg.linkedNewsId)
+            : gameState.news.find((n) => n.contradictsMessageId === msg.id);
+          return (
+            <QuickSignalModal
+              message={msg}
+              linkedNews={linkedNews}
+              cash={gameState.cash}
+              auditCost={gameState.auditCost}
+              onAudit={handleAuditMessage}
+              onConfront={handleConfront}
+              onResolveChoice={handleResolveChoice}
+              onOpenFullInbox={() => {
+                soundEngine.playClick();
+                setFocusedMessageId(msg.id);
+                setQuickSignalMsgId(null);
+                setActiveDrawer('phone');
+              }}
+              onClose={() => {
+                soundEngine.playClick();
+                setQuickSignalMsgId(null);
+              }}
+            />
+          );
+        })()}
 
       {/* Field Manual / How To Play Modal (accessible from Title Screen & TopHud) */}
       {howToPlayOpen && (

@@ -39,21 +39,21 @@ export const EveningReportModal: React.FC<EveningReportModalProps> = ({
       aria-label="夜間清算と海湾ニュース速報"
     >
       <div className="noir-panel-sharp modal-card modal-card-narrow">
-        <div className="drawer-header">
-          <div className="drawer-title-group">
+        <div className="drawer-header evening-modal-header">
+          <div className="drawer-title-group" style={{ minWidth: 0, flex: 1 }}>
             <RadioNewsIcon size={18} />
-            <div>
+            <div style={{ minWidth: 0, flex: 1 }}>
               <h2 className="drawer-title">
-                DAY {String(summary.day).padStart(2, '0')} 夜間清算 &amp; ニュース速報
+                DAY {String(summary.day).padStart(2, '0')} 夜間清算＆速報
               </h2>
               <div className="drawer-subtitle">
-                22:00 DAILY SETTLEMENT // KAIWAN EVENING WIRE
+                22:00 DAILY SETTLEMENT // KAIWAN WIRE
               </div>
             </div>
           </div>
           <span
             className={`news-tag ${summary.headline.severity}`}
-            style={{ fontSize: 11 }}
+            style={{ fontSize: 10.5, flexShrink: 0, whiteSpace: 'nowrap' }}
           >
             {summary.headline.severity === 'breaking'
               ? 'T3 緊急速報'
@@ -174,21 +174,22 @@ export const EveningReportModal: React.FC<EveningReportModalProps> = ({
                     color: summary.hiddenSkimSuspected
                       ? 'var(--crimson-bright)'
                       : 'var(--teal-bright)',
-                    fontSize: 13.5,
+                    fontSize: 12.5,
                     display: 'inline-flex',
                     alignItems: 'center',
-                    gap: 6,
+                    gap: 5,
+                    whiteSpace: 'nowrap',
                   }}
                 >
                   {summary.hiddenSkimSuspected ? (
                     <>
-                      <WarningIcon size={15} />
+                      <WarningIcon size={14} />
                       <span>不整合を検知</span>
                     </>
                   ) : (
                     <>
-                      <CheckIcon size={15} />
-                      <span>報告と一致（異常なし）</span>
+                      <CheckIcon size={14} />
+                      <span>報告一致（異常なし）</span>
                     </>
                   )}
                 </span>

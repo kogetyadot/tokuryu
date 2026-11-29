@@ -208,31 +208,33 @@ export const OperationDrawer: React.FC<OperationDrawerProps> = ({
               <div className="selector-list">
                 {availableOps.map((op) => {
                   const dName = districts[op.districtId]?.name ?? op.districtId;
-                  const riskHigh = op.traceRisk >= 16 || op.harmImpact >= 15;
+                  const riskHigh = op.traceRisk >= 22 || op.harmImpact >= 15;
+                  const riskMid = !riskHigh && op.traceRisk >= 14;
+                  const tierClass = riskHigh ? 'tier-high' : riskMid ? 'tier-mid' : 'tier-low';
                   return (
                     <button
                       key={op.id}
                       type="button"
-                      className="char-pick-row op-catalog-card"
+                      className={`char-pick-row op-catalog-card ${tierClass}`}
                       onClick={() => onSelectOperation(op.id)}
                     >
                       <div style={{ flex: 1, minWidth: 0 }}>
-                        <div className="op-catalog-top">
-                          <span className="op-catalog-title">{op.title}</span>
-                          <span className="mono-num op-catalog-yield">
+                        <div className="op-catalog-header-row">
+                          <span className="op-district-tag">{dName}</span>
+                          <span className="op-catalog-yield-chip">
                             {formatYen(op.estimatedYield)}
                           </span>
                         </div>
-                        <div className="op-catalog-meta mono-num">
-                          <span>{dName}</span>
+                        <div className="op-catalog-title">{op.title}</div>
+                        <div className="op-catalog-meta">
                           <span>難易度 {op.difficulty}</span>
-                          <span style={{ color: riskHigh ? 'var(--crimson-bright)' : 'var(--cream-muted)' }}>
+                          <span className={riskHigh ? 'op-heat-high' : riskMid ? 'op-heat-mid' : 'op-heat-low'}>
                             捜査 +{op.traceRisk}%
                           </span>
-                          <span>{op.durationHours.toFixed(0)}h</span>
+                          <span>所要 {op.durationHours.toFixed(0)}h</span>
                         </div>
                       </div>
-                      <ArrowRightIcon size={14} />
+                      <ArrowRightIcon size={15} />
                     </button>
                   );
                 })}

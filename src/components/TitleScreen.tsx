@@ -3,6 +3,7 @@ import { soundEngine } from '../audio/SoundEngine';
 import { DOCTRINES, formatYen } from '../sim/districts';
 import type { DoctrineId } from '../types/game';
 import { Term } from './GlossaryTerm';
+import { TitleLogoSvg } from './TitleLogoSvg';
 import {
   ArrowRightIcon,
   HelpIcon,
@@ -192,7 +193,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
             <div className="title-eyebrow-lock">
               <span className="title-eyebrow-bar" aria-hidden="true" />
               <span className="title-eyebrow mono-num">
-                KAIWAN METROPOLITAN UNDERWORLD
+                KAIWAN BAY UNDERWORLD
               </span>
             </div>
 
@@ -207,21 +208,15 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
             </button>
           </div>
 
-          {/* Left-aligned flagship commercial title + vertical menu */}
+          {/* Left-aligned flagship commercial title + 3-second hook + tactile CTA */}
           <div className="title-landing-core">
             <div className="title-cinema-lockup">
-              <div className="title-wordmark-row">
-                <h1 className="title-kanji-hero">トクリュウ</h1>
-                <span className="title-vertical-stamp" aria-hidden="true">
-                  匿名・流動
-                </span>
+              <TitleLogoSvg className="title-svg-logo" />
+              <div className="title-hook-pills" aria-label="ゲームの特徴">
+                <span className="title-hook-pill pill-gold">14日で ¥2,500万</span>
+                <span className="title-hook-pill pill-teal">嘘と中抜きを暴け</span>
+                <span className="title-hook-pill pill-crimson">T3捜査網を躱せ</span>
               </div>
-              <div className="title-sub-gold mono-num">
-                ANONYMOUS · FLUID · SYNDICATE
-              </div>
-              <p className="title-cinema-tagline">
-                顔のない元締めとして、14日間の裏社会を操れ。
-              </p>
             </div>
 
             <nav
@@ -230,7 +225,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
             >
               <button
                 type="button"
-                className="title-menu-btn primary"
+                className="title-hero-cta"
                 onMouseEnter={() => soundEngine.playHover()}
                 onClick={() => {
                   soundEngine.unlock();
@@ -238,57 +233,48 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                   setStage('briefing');
                 }}
               >
-                <span className="menu-slash" aria-hidden="true" />
-                <span className="menu-en mono-num">NEW GAME</span>
-                <span className="menu-jp">新規作戦を開始</span>
-              </button>
-
-              {hasSavedGame && (
-                <button
-                  type="button"
-                  className="title-menu-btn"
-                  onMouseEnter={() => soundEngine.playHover()}
-                  onClick={onContinueGame}
-                >
-                  <span className="menu-slash" aria-hidden="true" />
-                  <span className="menu-en mono-num">CONTINUE</span>
-                  <span className="menu-jp">前回の続きから</span>
-                </button>
-              )}
-
-              <button
-                type="button"
-                className="title-menu-btn"
-                onMouseEnter={() => soundEngine.playHover()}
-                onClick={() => {
-                  soundEngine.unlock();
-                  soundEngine.playClick();
-                  onOpenHowToPlay();
-                }}
-              >
-                <span className="menu-slash" aria-hidden="true" />
-                <span className="menu-en mono-num">HOW TO PLAY</span>
-                <span className="menu-jp">遊び方ガイド</span>
-              </button>
-
-              <button
-                type="button"
-                className="title-menu-btn"
-                onMouseEnter={() => soundEngine.playHover()}
-                onClick={onToggleMute}
-              >
-                <span className="menu-slash" aria-hidden="true" />
-                <span className="menu-en mono-num">SOUND</span>
-                <span className="menu-jp">
-                  {muted ? 'OFF（消音中）' : 'ON（サウンド有効）'}
+                <span className="title-hero-cta-copy">
+                  <span className="title-hero-cta-main">裏社会へ潜入する</span>
+                  <span className="title-hero-cta-sub mono-num">NEW GAME // START SYNDICATE</span>
+                </span>
+                <span className="title-hero-cta-arrow" aria-hidden="true">
+                  <ArrowRightIcon size={20} />
                 </span>
               </button>
+
+              <div className="title-secondary-row">
+                {hasSavedGame && (
+                  <button
+                    type="button"
+                    className="title-sub-btn accent-teal"
+                    onMouseEnter={() => soundEngine.playHover()}
+                    onClick={onContinueGame}
+                  >
+                    <span className="mono-num">CONTINUE</span>
+                    <span>続きから</span>
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  className="title-sub-btn"
+                  onMouseEnter={() => soundEngine.playHover()}
+                  onClick={() => {
+                    soundEngine.unlock();
+                    soundEngine.playClick();
+                    onOpenHowToPlay();
+                  }}
+                >
+                  <span className="mono-num">GUIDE</span>
+                  <span>遊び方・システム解説</span>
+                </button>
+              </div>
             </nav>
           </div>
 
           {/* Subtle edition footer */}
           <footer className="title-edition-footer mono-num">
-            14-DAY SYNDICATE SIMULATION // LYRIA 3.5 ADAPTIVE SCORE
+            14-DAY SYNDICATE SIMULATION // KAIWAN BAY NOIR
           </footer>
         </div>
       </div>

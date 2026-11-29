@@ -71,7 +71,7 @@ export const TutorialGuide: React.FC<TutorialGuideProps> = ({
           <p className="tutorial-body">
             {step === 1 && (
               <>
-                街のピンか右下の「案件一覧」から1件実行して。氷室に
+                街のピンか下の「案件一覧」から1件実行して。氷室に
                 <Term id="delegate_exec">指示役へ委任</Term>
                 すると<Term id="t3_trace">T3捜査網</Term>を抑えられるわ。
               </>

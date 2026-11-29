@@ -84,7 +84,7 @@ export class CityScene {
   private disposed = false;
 
   // Game Feel state (trauma shake, FOV kick, expanding 3D district pulse rings)
-  private readonly baseFov = 42;
+  private baseFov = 42;
   private fovPunch = 0;
   private shakeTrauma = 0;
   private pulseRingGeo: THREE.RingGeometry | null = null;
@@ -96,6 +96,33 @@ export class CityScene {
     maxScale: number;
   }[] = [];
 
+  private getResponsiveDefaultCamera(width: number, height: number): {
+    target: THREE.Vector3;
+    theta: number;
+    phi: number;
+    radius: number;
+    fov: number;
+  } {
+    const aspect = width / Math.max(height, 1);
+    if (aspect < 0.85) {
+      // Portrait mobile: pull back and shift target south so districts sit cleanly above bottom HUD
+      return {
+        target: new THREE.Vector3(0, 0, 9),
+        theta: 0.36,
+        phi: 0.86,
+        radius: 86,
+        fov: 52,
+      };
+    }
+    return {
+      target: DEFAULT_CAMERA.target.clone(),
+      theta: DEFAULT_CAMERA.theta,
+      phi: DEFAULT_CAMERA.phi,
+      radius: DEFAULT_CAMERA.radius,
+      fov: 42,
+    };
+  }
+
   constructor(container: HTMLElement, callbacks: SceneCallbacks) {
     this.container = container;
     this.callbacks = callbacks;
@@ -104,7 +131,17 @@ export class CityScene {
 
     const width = Math.max(container.clientWidth, 1);
     const height = Math.max(container.clientHeight, 1);
-    this.camera = new THREE.PerspectiveCamera(42, width / height, 0.5, 320);
+    const camCfg = this.getResponsiveDefaultCamera(width, height);
+    this.baseFov = camCfg.fov;
+    this.targetCurrent.copy(camCfg.target);
+    this.targetGoal.copy(camCfg.target);
+    this.thetaCurrent = camCfg.theta;
+    this.thetaGoal = camCfg.theta;
+    this.phiCurrent = camCfg.phi;
+    this.phiGoal = camCfg.phi;
+    this.radiusCurrent = camCfg.radius;
+    this.radiusGoal = camCfg.radius;
+    this.camera = new THREE.PerspectiveCamera(this.baseFov, width / height, 0.5, 360);
 
     try {
       // Probe software WebGL renderer before creating main WebGLRenderer so we can skip heavy MSAA on SwiftShader
@@ -213,10 +250,15 @@ export class CityScene {
   }
 
   public resetCamera(): void {
-    this.targetGoal.copy(DEFAULT_CAMERA.target);
-    this.thetaGoal = DEFAULT_CAMERA.theta;
-    this.phiGoal = DEFAULT_CAMERA.phi;
-    this.radiusGoal = DEFAULT_CAMERA.radius;
+    const camCfg = this.getResponsiveDefaultCamera(
+      Math.max(this.container.clientWidth, 1),
+      Math.max(this.container.clientHeight, 1)
+    );
+    this.baseFov = camCfg.fov;
+    this.targetGoal.copy(camCfg.target);
+    this.thetaGoal = camCfg.theta;
+    this.phiGoal = camCfg.phi;
+    this.radiusGoal = camCfg.radius;
   }
 
   public triggerDispatchJuice(districtId: DistrictId, isDelegated: boolean): void {
